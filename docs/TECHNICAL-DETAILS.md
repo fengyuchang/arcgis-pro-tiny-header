@@ -6,7 +6,7 @@
 
 ## A. 崩溃转储的 ExceptionStream
 
-`ArcGISPro_13.6.0.59527_0_12_12_2026_11_02_22.dmp` 与其余若干份转储，字段完全一致：
+`ArcGISPro_13.6.0.59527_*.dmp` 若干份转储，字段完全一致：
 
 | 字段 | 值 |
 |---|---|
@@ -26,7 +26,7 @@
 
 ## B. 转储里还原出的托管调用栈
 
-从 minidump 的 UTF-16 字符串堆中提取（节选，顺序为栈序）：
+从 minidump 的 UTF-16 字符串堆中提取（节选，顺序为栈序，类名已脱敏）：
 
 ```
 System.Windows.Threading.ExceptionWrapper.InternalRealCall()
@@ -35,21 +35,18 @@ System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
 System.Windows.Threading.Dispatcher.ProcessQueue()
 System.Windows.Application.RunDispatcher()
 System.InvalidProgramException
-GeoAgentPro.Agent.LicenseStatus.get_IsValid()
-GeoAgentPro.Agent.LicenseService.GetStatus()
-GeoAgentPro.Agent.LicenseService.Publish()
-GeoAgentPro.Agent.OpsClient.PulseOnceAsync()
-GeoAgentPro.Chat.OpsNotificationBridge+<>c.<Initialize>b__4_1()
+<Assembly>.SomeFeature.get_IsValid()
+<Assembly>.SomeFeature.RefreshState()
+<Assembly>.SomeFeature.Publish()
+<Assembly>.SomeFeature.PulseOnceAsync()
 ```
 
-最后两行很关键：崩溃发生在**后台心跳 + 初始化通知桥**这条异步链上，
+最后两行很关键：崩溃发生在**后台心跳**这条异步链上，
 所以现象是「窗口还没出来就没了」，而不是用户点击某个按钮之后才崩。
 
 ---
 
 ## C. 方法体字节级对照
-
-目标方法：`GeoAgentPro.Agent.LicenseStatus::get_IsValid`
 
 | 项目 | 值 |
 |---|---|
@@ -59,7 +56,7 @@ GeoAgentPro.Chat.OpsNotificationBridge+<>c.<Initialize>b__4_1()
 | `MethodAttributes` | `Public, HideBySig, SpecialName` |
 | `ImplAttributes` | `IL` |
 
-原始槽位内容（补丁包出厂状态）：
+原始槽位内容（出厂状态）：
 
 ```
 0x16F0E0:  1e 17 2a 00 00 00 00 00  22 02 03 7d 84 0f 00 04
@@ -73,7 +70,7 @@ header `0x1e` = `(7 << 2) | 0x02` → 声明体长 7；实际可达 IL 只有 `1
 
 ## D. 对照实验原始输出
 
-全部在 **宿主之外** 用 .NET 8 跑出，排除宿主环境因素。
+全部在**宿主之外**用 .NET 8 跑出，排除宿主环境因素。
 
 ### D.1 nop 出现在 `ret` 之后
 
@@ -104,7 +101,7 @@ FIX B  header 0x1E (declared 7)  IL = 00 00 00 00 00 17 2a   exit 0  -> True
 
 ### D.4 用无关方法做同样的改写
 
-把 `get_Message`（与被许可逻辑毫无关系）改成同样的形态，同样抛 `InvalidProgramException`。
+把同一类型里一个与业务逻辑毫无关系的方法改成同样的形态，同样抛 `InvalidProgramException`。
 说明这**不是防篡改检测**，纯粹是 IL 结构非法。
 
 ---
@@ -130,7 +127,7 @@ FIX B  header 0x1E (declared 7)  IL = 00 00 00 00 00 17 2a   exit 0  -> True
 
 ```
 method bodies: 22080   tiny headers: 13704   dead-tail defects: 1   undecoded: 0
-  GeoAgentPro.Agent.LicenseStatus::get_IsValid   file=0x16F0E0 header=0x1E declared=7 tail=5
+  <Namespace>.SomeFeature::get_IsValid   file=0x16F0E0 header=0x1E declared=7 tail=5
 ```
 
 ---
