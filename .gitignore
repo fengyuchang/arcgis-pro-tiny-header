@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+*.suo
+
+_samples/
+*.bak-ilprobe
+out/
+scan-*.json
+report.json
+
+.DS_Store
+Thumbs.db
