@@ -356,7 +356,18 @@ ilprobe scan <your-assembly.dll>
 
 ---
 
-## 9. 说明
+## 9. 作者
+
+| 作者 | 负责 |
+|---|---|
+| **冯宇畅** ([@fengyuchang](https://github.com/fengyuchang)) | 故障现场、实机验证、确认修复生效 |
+| **Little Code Sauce** (小代码酱) | 崩溃取证、字节级分析、对照实验、工具与文档 |
+
+详见 [AUTHORS.md](AUTHORS.md)。
+
+---
+
+## 10. 说明
 
 本仓库只讨论 **.NET 元数据 / IL 层面的技术问题**：tiny header 的编码规则、
 `InvalidProgramException` 的成因、以及如何用标准库工具定位与修复。
