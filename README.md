@@ -5,6 +5,7 @@
 >
 > 记录现象、排除路径、根因证据、修复方法，并附可复现的验证工具。
 
+![ci](https://github.com/fengyuchang/arcgis-pro-tiny-header/actions/workflows/build.yml/badge.svg)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)
 ![dotnet](https://img.shields.io/badge/.NET-8.0-512BD4)
 ![il](https://img.shields.io/badge/IL-ECMA--335-6E4C13)
